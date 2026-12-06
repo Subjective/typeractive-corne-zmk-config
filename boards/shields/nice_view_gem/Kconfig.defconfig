@@ -1,0 +1,92 @@
+if SHIELD_NICE_VIEW_GEM
+
+config LV_Z_VDB_SIZE
+    default 100
+
+config LV_DPI_DEF
+    default 161
+
+config LV_Z_BITS_PER_PIXEL
+    default 1
+
+choice LV_COLOR_DEPTH
+    default LV_COLOR_DEPTH_1
+endchoice
+
+choice ZMK_DISPLAY_WORK_QUEUE
+    default ZMK_DISPLAY_WORK_QUEUE_DEDICATED
+endchoice
+
+choice ZMK_DISPLAY_STATUS_SCREEN
+    default ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+endchoice
+
+config LV_Z_MEM_POOL_SIZE
+    default 4096 if ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+
+config ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    imply NICE_VIEW_WIDGET_STATUS
+
+config NICE_VIEW_GEM_WPM_FIXED_RANGE
+    bool "Enable fixed range for WPM gauge/chart"
+    default y
+
+config NICE_VIEW_GEM_WPM_FIXED_RANGE_MAX
+    int "Fixed range maximum for WPM gauge/chart"
+    default 100
+
+config NICE_VIEW_GEM_ANIMATION
+    bool "Enable animation on peripheral"
+    default y
+
+config NICE_VIEW_GEM_ANIMATION_MS
+    int "Animation length in milliseconds"
+    default 960
+
+config NICE_VIEW_GEM_ANIMATION_SPIN_DOWN
+    bool "Spin the crystal only when the half starts or reconnects, then hold still"
+    default n
+    depends on NICE_VIEW_GEM_ANIMATION
+    help
+      Instead of looping forever, the crystal spins when the peripheral half
+      starts (power on, reset, wake from deep sleep) and when its link to the
+      central half comes back, slows down and stops on a fixed frame. The
+      display is not redrawn for the animation the rest of the time.
+      NICE_VIEW_GEM_ANIMATION_MS is not used in this mode.
+
+config NICE_VIEW_GEM_ANIMATION_SPIN_DOWN_MS
+    int "Spin-down length in milliseconds"
+    default 10000
+    range 1000 60000
+    depends on NICE_VIEW_GEM_ANIMATION_SPIN_DOWN
+
+config NICE_VIEW_GEM_ANIMATION_SPIN_DOWN_TURNS
+    int "Full turns of the crystal before it stops"
+    default 6
+    range 1 50
+    depends on NICE_VIEW_GEM_ANIMATION_SPIN_DOWN
+
+config NICE_VIEW_GEM_ANIMATION_SPIN_DOWN_END_FRAME
+    int "Frame the crystal rests on (0-15)"
+    default 0
+    range 0 15
+    depends on NICE_VIEW_GEM_ANIMATION_SPIN_DOWN
+
+config NICE_VIEW_WIDGET_STATUS
+    select LV_USE_LABEL
+    select LV_USE_IMG
+    select LV_USE_CANVAS
+    select LV_USE_ANIMIMG
+    select LV_USE_ANIMATION
+
+config NICE_VIEW_WIDGET_INVERTED
+    bool "Invert display colors"
+
+if !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+
+config NICE_VIEW_WIDGET_STATUS
+    select ZMK_WPM
+
+endif # !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+
+endif # SHIELD_NICE_VIEW_GEM

@@ -1,0 +1,6 @@
+# Lets the build use the nice_view_gem shield in boards/shields (a modified copy
+# of nice-view-gem v0.3.0) instead of downloading it.
+name: typeractive-corne-zmk-config
+build:
+  settings:
+    board_root: .
